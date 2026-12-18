@@ -1,0 +1,40 @@
+# Render Blueprint – one click deploy of the Suez Logistics website + enquiry server
+services:
+  - type: web
+    name: suez-logistics
+    runtime: docker
+    plan: starter            # a persistent disk needs a paid plan; this keeps enquiries safe across deploys
+    healthCheckPath: /
+    disk:
+      name: suez-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASSWORD_HASH   # paste the hash from:  node server/server.js hash "your-password"
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: MAIL_TO
+        value: info@suezlogistics.in
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: WA_TOKEN
+        sync: false
+      - key: WA_PHONE_ID
+        sync: false
+      - key: WA_TO
+        value: "917755888772"
+      - key: WA_TEMPLATE
+        value: new_enquiry
+      - key: WA_TEMPLATE_LANG
+        value: en

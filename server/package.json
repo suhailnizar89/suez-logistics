@@ -1,0 +1,10 @@
+{
+  "name": "suez-logistics-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Suez Logistics website with enquiry inbox, email and WhatsApp alerts",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "nodemailer": "^6.9.16" }
+}

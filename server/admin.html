@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin – Suez Logistics Enquiries</title>
+<style>
+:root{--navy:#0a2540;--or:#fd6c1a;--ord:#a33e00;--bg:#f8f9ff;--line:#c4c6ce;--muted:#43474d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:#0d1c2e;line-height:1.45}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:9px 14px;font-weight:600;background:var(--navy);color:#fff}
+button.o{background:#fff;color:var(--navy);border:1px solid var(--line)}button.r{background:#b91c1c}
+input,select,textarea{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;width:100%;background:#fff}
+#login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px}
+#login h1{font-size:22px;margin-bottom:4px}#login p{color:var(--muted);font-size:13px;margin-bottom:16px}
+#login label{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 0 4px}
+#err{color:#b91c1c;font-size:13px;margin-top:10px;min-height:18px}
+header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:18px}header button{background:rgba(255,255,255,.14)}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.bar input{flex:2;min-width:200px}.bar select{flex:1;min-width:140px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}.stat b{font-size:24px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.item{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.item.new{border-left:4px solid var(--or)}
+.ih{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;cursor:pointer}
+.ih b{font-size:15px}.ih small{color:var(--muted);display:block;font-size:12px}
+.tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em;height:fit-content}
+.k-quote{background:#dbeafe;color:#1e40af}.k-query{background:#ede9fe;color:#5b21b6}
+.s-new{background:#ffdbcd;color:#7c2e00}.s-in-progress{background:#fef3c7;color:#92400e}.s-replied{background:#d1fae5;color:#065f46}.s-closed{background:#e5e7eb;color:#374151}
+.dg{background:#fee2e2;color:#991b1b}
+.ib{display:none;padding:0 16px 16px;border-top:1px solid #e5e7eb}.item.open .ib{display:block}
+dl{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:14px;margin:12px 0}dt{color:var(--muted)}dd{word-break:break-word;white-space:pre-wrap}
+.act{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.act select{width:auto}
+a.btn{display:inline-block;text-decoration:none;background:#16a34a;color:#fff;border-radius:8px;padding:9px 14px;font-weight:600;font-size:14px}
+a.btn.m{background:var(--navy)}
+.empty{text-align:center;color:var(--muted);padding:48px 0}
+</style>
+</head>
+<body>
+<div id="login">
+  <h1>Suez Logistics Admin</h1><p>Authorised staff only.</p>
+  <form id="lf">
+    <label for="u">Username</label><input id="u" autocomplete="username" required>
+    <label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>
+    <button style="width:100%;margin-top:16px" type="submit">Sign in</button>
+    <div id="err" role="alert"></div>
+  </form>
+</div>
+
+<div id="app" style="display:none">
+  <header><h1>Enquiries &amp; Quote Requests</h1><div style="display:flex;gap:8px"><button id="ref" class="o" style="color:#fff;border-color:rgba(255,255,255,.3);background:transparent">Refresh</button><a href="/api/admin/export.csv"><button type="button">Export CSV</button></a><button id="out">Sign out</button></div></header>
+  <main>
+    <div class="stats" id="stats"></div>
+    <div class="bar"><input id="q" placeholder="Search name, company, phone, reference, commodity…"><select id="fs"><option value="">All statuses</option><option value="new">New</option><option value="in-progress">In progress</option><option value="replied">Replied</option><option value="closed">Closed</option></select><select id="fk"><option value="">Queries &amp; quotes</option><option value="quote">Quote requests</option><option value="query">Queries</option></select></div>
+    <div id="list"></div>
+  </main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let items=[];const open=new Set();
+const H={'X-Requested-With':'fetch','Content-Type':'application/json'};
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+async function api(url,opt){const r=await fetch(url,{credentials:'same-origin',...opt});if(r.status===401){show(false);throw new Error('401')}return r.json()}
+function show(a){$('login').style.display=a?'none':'block';$('app').style.display=a?'block':'none'}
+$('lf').onsubmit=async e=>{e.preventDefault();$('err').textContent='';
+  const r=await fetch('/api/admin/login',{method:'POST',headers:H,body:JSON.stringify({user:$('u').value,password:$('p').value})});const j=await r.json().catch(()=>({}));
+  if(j.ok){$('p').value='';load()}else $('err').textContent=j.error||'Sign-in failed'};
+$('out').onclick=async()=>{await fetch('/api/admin/logout',{method:'POST',headers:H});items=[];show(false)};
+$('ref').onclick=()=>load();
+async function load(){try{const j=await api('/api/admin/enquiries');items=j.items||[];show(true);render()}catch{}}
+['q','fs','fk'].forEach(i=>$(i).addEventListener('input',render));
+const when=s=>new Date(s).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+function render(){
+  const q=$('q').value.toLowerCase(),fs=$('fs').value,fk=$('fk').value;
+  const c=s=>items.filter(i=>i.status===s).length;
+  $('stats').replaceChildren(...[['Total',items.length],['New',c('new')],['In progress',c('in-progress')],['Replied',c('replied')],['Closed',c('closed')]].map(([l,n])=>{const d=el('div','stat');d.append(el('b',0,n),el('span',0,l));return d}));
+  const rows=items.filter(i=>(!fs||i.status===fs)&&(!fk||i.kind===fk)&&(!q||JSON.stringify(i).toLowerCase().includes(q)));
+  const L=$('list');L.replaceChildren();
+  if(!rows.length){L.append(el('div','empty','No enquiries yet.'));return}
+  rows.forEach(i=>{
+    const it=el('div','item '+(i.status==='new'?'new':'')+(open.has(i.id)?' open':''));
+    const h=el('div','ih');const l=el('div');l.append(el('b',0,i.name+(i.company?' · '+i.company:'')),el('small',0,`${i.ref} · ${when(i.createdAt)} · ${i.commodity||i.service||''}`));
+    const r=el('div');r.style.display='flex';r.style.gap='6px';r.style.flexWrap='wrap';
+    r.append(el('span','tag k-'+i.kind,i.kind==='quote'?'Quote':'Query'));if(i.dg)r.append(el('span','tag dg','Dangerous goods'));r.append(el('span','tag s-'+i.status,i.status.replace('-',' ')));
+    h.append(l,r);h.onclick=()=>{open.has(i.id)?open.delete(i.id):open.add(i.id);it.classList.toggle('open')};
+    const b=el('div','ib');const dl=el('dl');
+    const add=(k,v)=>{if(v){dl.append(el('dt',0,k),el('dd',0,v))}};
+    add('Mobile',i.mobile);add('Email',i.email);add('Service',i.service);add('Route',i.route);add('Cargo',i.cargo);add('Indicative estimate',i.estimate);
+    add('Commodity category',i.commodityCategory);add('Commodity',i.commodity);
+    if(i.dg)add('Dangerous goods',`${i.dg.cls} · ${i.dg.un||'UN no. n/a'} · PG: ${i.dg.pg||'-'} · MSDS: ${i.dg.msds||'-'}`);
+    add('Message',i.message);if(i.notify)add('Alerts',`Email: ${i.notify.email} · WhatsApp: ${i.notify.whatsapp}`);
+    const act=el('div','act');
+    const num=(i.mobile||'').replace(/\D/g,'');
+    const wa=el('a','btn','Reply on WhatsApp');wa.href='https://wa.me/'+(num.length===10?'91'+num:num)+'?text='+encodeURIComponent(`Hello ${i.name}, this is Suez Logistics regarding your enquiry ${i.ref}.`);wa.target='_blank';wa.rel='noopener noreferrer';
+    const em=el('a','btn m','Reply by email');em.href='mailto:'+encodeURIComponent(i.email).replace('%40','@')+'?subject='+encodeURIComponent('Re: '+i.ref);
+    const st=el('select');[['new','New'],['in-progress','In progress'],['replied','Replied'],['closed','Closed']].forEach(([v,t])=>{const o=el('option',0,t);o.value=v;if(v===i.status)o.selected=true;st.append(o)});
+    const note=el('textarea');note.rows=2;note.placeholder='Internal note…';note.value=i.note||'';
+    const sv=el('button',0,'Save');sv.onclick=async()=>{await api('/api/admin/enquiries/'+i.id,{method:'PATCH',headers:H,body:JSON.stringify({status:st.value,note:note.value})});await load()};
+    const del=el('button','r','Delete');del.onclick=async()=>{if(confirm('Delete '+i.ref+' permanently?')){await api('/api/admin/enquiries/'+i.id,{method:'DELETE',headers:H});await load()}};
+    act.append(wa,em,st,sv,del);b.append(dl,note,act);it.append(h,b);L.append(it)});
+}
+load();
+</script>
+</body>
+</html>
