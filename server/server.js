@@ -263,6 +263,19 @@ async function customer(req, res, u) {
   send(res, 404, { ok: false });
 }
 
+async function track(req, res, u) {
+  const NS = { 'Cache-Control': 'no-store' };
+  if (limited('track:' + ip(req), 20, 3600e3)) return send(res, 429, { ok: false, error: 'Too many requests. Please try again later.' }, undefined, NS);
+  const ref = clean(u.searchParams.get('ref'), 40).toUpperCase();
+  if (!/^SZL-[QE]-\d{8}-[0-9A-F]{4}$/.test(ref)) return send(res, 422, { ok: false, error: 'Please enter a valid tracking reference, e.g. SZL-Q-20261218-D930.' }, undefined, NS);
+  const e = DB.find(x => x.ref === ref);
+  if (!e) return send(res, 404, { ok: false, error: 'No shipment found with that reference number. Please check it and try again.' }, undefined, NS);
+  send(res, 200, {
+    ok: true, ref: e.ref, kind: e.kind, status: e.status, note: e.note || '', createdAt: e.createdAt,
+    service: e.service, route: e.route, cargo: e.cargo, commodity: e.commodity, dangerous: !!e.dg,
+  }, undefined, NS);
+}
+
 const csvCell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
 
 async function admin(req, res, u) {
@@ -304,6 +317,7 @@ const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
     if (req.method === 'POST' && u.pathname === '/api/enquiry') return await postEnquiry(req, res);
     if (req.method === 'POST' && u.pathname === '/api/admin/login') return await login(req, res);
+    if (req.method === 'GET' && u.pathname === '/api/track') return await track(req, res, u);
     if (u.pathname.startsWith('/api/customer/')) return await customer(req, res, u);
     if (u.pathname.startsWith('/api/admin/')) return await admin(req, res, u);
     if (u.pathname === '/admin' || u.pathname === '/admin/') {

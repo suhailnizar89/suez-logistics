@@ -578,18 +578,13 @@ footer a{display:block;margin-bottom:8px}.share{display:flex;gap:16px;flex-wrap:
 
         <div class="panel on" id="p-track">
           <form id="trackForm">
-            <div class="samples"><span>Container / Airway Bill / Tracking ID — Samples:</span>
-              <button type="button" data-id="SZL-TRV-884920">SZL-TRV-884920</button>
-              <button type="button" data-id="SZL-BOM-441082">SZL-BOM-441082</button>
-              <button type="button" data-id="SZL-DXB-902315">SZL-DXB-902315</button>
-            </div>
             <div class="row">
-              <input id="tid" placeholder="e.g. SZL-TRV-884920" aria-label="Tracking ID" value="SZL-TRV-884920">
+              <input id="tid" placeholder="e.g. SZL-Q-20261218-D930" aria-label="Tracking / reference number" autocapitalize="characters" autocomplete="off">
               <button class="btn btn-or" type="submit">Track</button>
             </div>
           </form>
           <div class="ship" id="shipBox"></div>
-          <p class="note">Demo tracking data shown for sample IDs. Call our 24/7 desk for live status on your cargo.</p>
+          <p class="note">Enter the reference number we gave you when you submitted your enquiry or quote request. Call our 24/7 desk for live status on your cargo.</p>
         </div>
 
         <div class="panel" id="p-rate">
@@ -816,37 +811,27 @@ function tab(n){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.
 $$('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 $('#heroTrack').onclick=()=>{tab('track');setTimeout(()=>$('#tid').focus({preventScroll:true}),400)};
 
-/* tracking (demo data) */
-const IC={done:'#check',act:'#truck',pend:'#clock'};
-const T={
-'SZL-TRV-884920':{v:'MV Arabian Meridian V.204',s:'In Transit · Sea Freight',m:[
- ['done','Departed Trivandrum HQ / Vizhinjam Terminal','Customs Cleared & Vessel Loaded','12 Dec'],
- ['done','Transshipment Hub — Mumbai (JNPT)','Container Verified','14 Dec'],
- ['act','En Route to Jebel Ali','At sea · Arabian Sea','Today'],
- ['pend','Arrival — UAE Branch (Jebel Ali Port)','Pre-arrival filings submitted','ETA 22 Dec'],
- ['pend','Final Customs & Delivery','Estimated','ETA 24 Dec']]},
-'SZL-BOM-441082':{v:'Flight EK-501',s:'In Transit · Air Freight',m:[
- ['done','AWB Executed & Security Screened','Mumbai (BOM Air Cargo)','06:10'],
- ['act','Airborne — BOM to DXB Sector','Dubai International (DXB)','09:45'],
- ['pend','Pre-Arrival Dubai Trade Manifest Filed','','12:30'],
- ['pend','Customs Release — Dubai Airport Free Zone','','15:00'],
- ['pend','Scheduled Consignee Dispatch','','Tomorrow']]},
-'SZL-DXB-902315':{v:'GPS Fleet #UAE-418',s:'Out for Delivery · Land Freight',m:[
- ['done','Bonded De-stuffing Complete','JAFZA Gate 7','07:30'],
- ['done','Palletized & Seal Verified','','08:40'],
- ['act','GCC Highway Transit — E11 Corridor','Live GPS Telemetry Active','10:15'],
- ['pend','Dock Appointment Confirmed','Abu Dhabi Industrial City (ICAD)','13:00'],
- ['pend','Final POD — Consignee Dock (ICAD II)','','14:30']]}};
-function show(id){
+/* tracking (live, by reference number) */
+const STL={'new':'New','in-progress':'In progress','replied':'Replied','closed':'Closed'};
+const escT=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function show(id){
   id=id.trim().toUpperCase();$('#tid').value=id;
-  const d=T[id];const box=$('#shipBox');
-  if(!d){box.innerHTML=`<p style="font-size:14px;color:var(--muted)"><b style="color:var(--primary)">${id||'—'}</b> was not found in our demo data. Try a sample ID above, or call <a href="tel:+917755888772" style="color:var(--orange-d);font-weight:600">+91 77558 88772</a> for live status.</p>`;return}
-  box.innerHTML=`<div class="ship-h"><div><small>Shipment ID · ${d.v}</small><b>${id}</b></div><span class="pill">${d.s}</span></div>`+
-  d.m.map((x,i)=>`<div class="ms ${x[0]}" style="animation-delay:${i*75}ms"><div class="dot"><svg class="i" style="width:14px;height:14px"><use href="${IC[x[0]]}"/></svg></div><div class="t"><div><p>${x[1]}</p>${x[2]?`<small>${x[2]}</small>`:''}</div><time>${x[3]}</time></div></div>`).join('');
+  const box=$('#shipBox');
+  if(!id){box.innerHTML='';return}
+  box.innerHTML='<p style="font-size:14px;color:var(--muted)">Looking up your shipment…</p>';
+  try{
+    const r=await fetch('/api/track?ref='+encodeURIComponent(id),{credentials:'same-origin'});
+    let j={};try{j=await r.json()}catch{j={ok:false,none:true}}
+    if(j.none){box.innerHTML='<p style="font-size:14px;color:var(--muted)">Shipment tracking works on the live website, where our server is running. This preview has no server.</p>';return}
+    if(!j.ok){box.innerHTML=`<p style="font-size:14px;color:var(--muted)">${escT(j.error||'No shipment found with that reference number.')} Call <a href="tel:+917755888772" style="color:var(--orange-d);font-weight:600">+91 77558 88772</a> for help.</p>`;return}
+    const kindLabel=j.kind==='quote'?'Quote request':'Query';
+    const rows=[['Service',j.service],['Route',j.route],['Cargo',j.cargo],['Commodity',j.commodity]].filter(x=>x[1]);
+    box.innerHTML=`<div class="ship-h"><div><small>${kindLabel}${j.dangerous?' · Dangerous goods':''} · Submitted ${new Date(j.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</small><b>${escT(j.ref)}</b></div><span class="pill">${escT(STL[j.status]||j.status)}</span></div>`+
+    (rows.length?`<div style="display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:14px;margin-bottom:${j.note?'14px':'0'}">`+rows.map(x=>`<div style="color:var(--muted)">${x[0]}</div><div>${escT(x[1])}</div>`).join('')+'</div>':'')+
+    (j.note?`<div style="background:var(--surface2,#f8fafc);border:1px dashed var(--line);border-radius:10px;padding:12px 14px;font-size:14px;white-space:pre-wrap"><strong>Latest update:</strong><br>${escT(j.note)}</div>`:'');
+  }catch{box.innerHTML='<p style="font-size:14px;color:var(--muted)">Could not reach the server. Please try again.</p>'}
 }
 $('#trackForm').onsubmit=e=>{e.preventDefault();show($('#tid').value)};
-$$('.samples button').forEach(b=>b.onclick=()=>show(b.dataset.id));
-show('SZL-TRV-884920');
 
 /* rate calculator (indicative) */
 /* ===== World ports & airports combobox ===== */
