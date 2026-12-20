@@ -104,7 +104,8 @@ const bg=document.getElementById('burger');if(bg){bg.onclick=()=>{const o=docume
 const $=id=>document.getElementById(id);let email='';
 const say=(t,c)=>{$('msg').textContent=t;$('msg').className='msg '+(c||'')};
 async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});let j={};try{j=await r.json()}catch{j={ok:false,none:true}}return[r,j]}
-fetch('/api/customer/me',{credentials:'same-origin'}).then(r=>{if(r.ok)location.replace('account.html')}).catch(()=>{});
+const NEXT=(()=>{const n=new URLSearchParams(location.search).get('next');return n&&n.startsWith('/')&&!n.startsWith('//')&&!n.includes('://')?n:'account.html'})();
+fetch('/api/customer/me',{credentials:'same-origin'}).then(r=>{if(r.ok)location.replace(NEXT)}).catch(()=>{});
 $('f1').onsubmit=async e=>{e.preventDefault();email=$('em').value.trim();say('Sending code…');
   try{const[r,j]=await post('/api/customer/request-code',{email});
    if(j.ok){$('f1').style.display='none';$('f2').style.display='block';$('sub').textContent='We sent a 6-digit code to '+email+'. It is valid for 10 minutes.';say(j.devCode?'Test mode – your code is '+j.devCode:'Check your inbox (and spam folder).','ok');$('cd').focus()}
@@ -112,7 +113,7 @@ $('f1').onsubmit=async e=>{e.preventDefault();email=$('em').value.trim();say('Se
    else say(j.error||'Something went wrong.','err')}catch{say('Could not reach the server. Please try again.','err')}};
 $('f2').onsubmit=async e=>{e.preventDefault();say('Checking…');
   try{const[r,j]=await post('/api/customer/verify',{email,code:$('cd').value});
-   if(j.ok){say('Signed in. Redirecting…','ok');location.href='account.html'}else say(j.error||'Incorrect code.','err')}catch{say('Could not reach the server.','err')}};
+   if(j.ok){say('Signed in. Redirecting…','ok');location.href=NEXT}else say(j.error||'Incorrect code.','err')}catch{say('Could not reach the server.','err')}};
 $('back').onclick=()=>{$('f2').style.display='none';$('f1').style.display='block';$('cd').value='';$('sub').textContent='Enter your email address and we will send you a one-time login code. No password needed.';say('')};
 
 </script>
