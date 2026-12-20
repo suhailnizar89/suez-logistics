@@ -17,7 +17,7 @@ services:
       - key: SESSION_SECRET
         generateValue: true
       - key: MAIL_TO
-        value: info@suezlogistics.in
+        value: info@suezlogistics.in,sales@suezlogistics.in
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT

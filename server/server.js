@@ -41,7 +41,7 @@ const CFG = {
   adminHash: env.ADMIN_PASSWORD_HASH || '',
   secret: env.SESSION_SECRET || '',
   secureCookie: env.COOKIE_SECURE === 'true',
-  mailTo: env.MAIL_TO || 'info@suezlogistics.in',
+  mailTo: env.MAIL_TO || 'info@suezlogistics.in,sales@suezlogistics.in',
   mailFrom: env.MAIL_FROM || env.SMTP_USER || 'info@suezlogistics.in',
   smtp: env.SMTP_HOST ? { host: env.SMTP_HOST, port: +env.SMTP_PORT || 587, secure: env.SMTP_SECURE === 'true', auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS } : undefined } : null,
   waToken: env.WA_TOKEN || '',
