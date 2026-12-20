@@ -24,6 +24,7 @@
 .st{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em;height:fit-content}
 .s-new{background:#ffdbcd;color:#7c2e00}.s-in-progress{background:#fef3c7;color:#92400e}.s-replied{background:#d1fae5;color:#065f46}.s-closed{background:#e5e7eb;color:#374151}
 .emp{text-align:center;color:var(--muted);padding:40px 0;background:#fff;border:1px dashed var(--line);border-radius:12px}
+.note{margin-top:14px;background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:12px 14px;font-size:14px;white-space:pre-wrap}
 </style><script src="auth.js" defer></script>
 </head>
 <body>
@@ -106,7 +107,9 @@ fetch('/api/customer/me',{credentials:'same-origin'}).then(async r=>{
     t.append(l,el('span','st s-'+i.status,i.status.replace('-',' ')));c.append(t);
     const dl=el('dl');const add=(k,v)=>{if(v)dl.append(el('dt',0,k),el('dd',0,v))};
     add('Route',i.route);add('Cargo',i.cargo);add('Commodity',[i.commodityCategory,i.commodity].filter(Boolean).join(' → '));add('Estimate',i.estimate);add('Dangerous goods',i.dangerous?'Yes':'');add('Message',i.message);
-    c.append(dl);L.append(c)});
+    c.append(dl);
+    if(i.note){const n=el('div','note');n.append(el('strong',0,'Reply from our team:'),document.createElement('br'),document.createTextNode(i.note));c.append(n)}
+    L.append(c)});
 }).catch(()=>{$('who').textContent='Account data is available on the live website.'});
 
 </script>

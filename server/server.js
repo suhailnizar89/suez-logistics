@@ -258,7 +258,7 @@ async function customer(req, res, u) {
     const mine = DB.filter(e => (e.email || '').toLowerCase() === s.e);
     const last = mine[0];
     return send(res, 200, { ok: true, email: s.e, name: last?.name || '', mobile: last?.mobile || '', company: last?.company || '',
-      enquiries: mine.map(e => ({ ref: e.ref, createdAt: e.createdAt, kind: e.kind, status: e.status, service: e.service, route: e.route, cargo: e.cargo, estimate: e.estimate, commodityCategory: e.commodityCategory, commodity: e.commodity, message: e.message, dangerous: !!e.dg })) }, undefined, NS);
+      enquiries: mine.map(e => ({ ref: e.ref, createdAt: e.createdAt, kind: e.kind, status: e.status, service: e.service, route: e.route, cargo: e.cargo, estimate: e.estimate, commodityCategory: e.commodityCategory, commodity: e.commodity, message: e.message, dangerous: !!e.dg, note: e.note || '' })) }, undefined, NS);
   }
   send(res, 404, { ok: false });
 }
