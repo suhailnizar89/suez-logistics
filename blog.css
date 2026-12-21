@@ -33,3 +33,4 @@
 .share2 a{color:var(--navy);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .rel{max-width:1100px;margin:0 auto;padding:10px 20px 60px}
 .art .take h2{font-size:15px;line-height:20px;margin:0 0 8px}
+.art-hero{width:100%;height:auto;border-radius:14px;margin:22px 0;display:block;box-shadow:0 8px 28px rgba(10,37,64,.12)}
