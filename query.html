@@ -12,7 +12,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0A2540">
 <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="site.css"><style>
 .qw{max-width:640px;margin:0 auto;padding:40px 20px 72px}
 .qw h1{font-size:28px;margin-bottom:8px}
@@ -146,8 +146,8 @@ document.getElementById('loginLink').href='login.html?next='+encodeURIComponent(
 const lm=document.getElementById('loginLinkM');if(lm)lm.href='login.html?next='+encodeURIComponent(here);
 
 fetch('/api/customer/me',{credentials:'same-origin'}).then(async r=>{
-  if(!r.ok){$('gateBox').style.display='block';$('formBox').style.display='none';return}
   const j=await r.json().catch(()=>({}));
+  if(!j.ok){$('gateBox').style.display='block';$('formBox').style.display='none';return}
   $('gateBox').style.display='none';$('formBox').style.display='block';
   $('em').value=j.email||'';$('nm').value=j.name||'';$('mb').value=j.mobile||'';$('co').value=j.company||'';
   $('lead').textContent='Signed in as '+(j.email||'')+'. Send us your requirement and our team replies within 2 business hours.';

@@ -14,7 +14,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0A2540">
 <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="site.css"><style>
 .box{max-width:440px;margin:7vh auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:32px;box-shadow:0 8px 28px rgba(10,37,64,.08)}
 .box h1{font-size:26px;margin-bottom:6px}.box p.s{color:var(--muted);font-size:14px;margin-bottom:18px}
@@ -104,8 +104,9 @@ function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const when=s=>new Date(s).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
 $('out').onclick=async()=>{await fetch('/api/customer/logout',{method:'POST'});location.href='login.html'};
 fetch('/api/customer/me',{credentials:'same-origin'}).then(async r=>{
-  if(!r.ok){location.replace('login.html');return}
-  const j=await r.json();$('who').textContent='Signed in as '+j.email;
+  const j=await r.json().catch(()=>({}));
+  if(!j.ok){location.replace('login.html');return}
+  $('who').textContent='Signed in as '+j.email;
   const L=$('list');
   if(!j.enquiries.length){L.append(el('div','emp','You have no enquiries yet. Request a quote and it will appear here.'));return}
   j.enquiries.forEach(i=>{

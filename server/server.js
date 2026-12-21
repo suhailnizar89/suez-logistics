@@ -254,7 +254,7 @@ async function customer(req, res, u) {
 
   if (req.method === 'GET' && u.pathname === '/api/customer/me') {
     const s = getCust(req);
-    if (!s) return send(res, 401, { ok: false }, undefined, NS);
+    if (!s) return send(res, 200, { ok: false }, undefined, NS);
     const mine = DB.filter(e => (e.email || '').toLowerCase() === s.e);
     const last = mine[0];
     return send(res, 200, { ok: true, email: s.e, name: last?.name || '', mobile: last?.mobile || '', company: last?.company || '',
@@ -309,7 +309,7 @@ function serveStatic(req, res, u) {
   const ext = path.extname(file).toLowerCase();
   // only files directly inside the site folder (never server/, data/, dotfiles)
   if (path.dirname(file) !== CFG.siteDir || path.basename(file).startsWith('.') || !STATIC_OK.has(ext)) return send(res, 404, 'Not found', 'text/plain');
-  fs.readFile(file, (err, buf) => err ? send(res, 404, 'Not found', 'text/plain') : send(res, 200, buf, MIME[ext], { 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600' }));
+  fs.readFile(file, (err, buf) => err ? send(res, 404, 'Not found', 'text/plain') : send(res, 200, buf, MIME[ext], { 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=31536000, immutable' }));
 }
 
 const server = http.createServer(async (req, res) => {

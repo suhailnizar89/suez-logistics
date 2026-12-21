@@ -14,7 +14,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0A2540">
 <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="site.css"><style>
 .box{max-width:440px;margin:7vh auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:32px;box-shadow:0 8px 28px rgba(10,37,64,.08)}
 .box h1{font-size:26px;margin-bottom:6px}.box p.s{color:var(--muted);font-size:14px;margin-bottom:18px}
@@ -112,7 +112,7 @@ const $=id=>document.getElementById(id);let email='';
 const say=(t,c)=>{$('msg').textContent=t;$('msg').className='msg '+(c||'')};
 async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});let j={};try{j=await r.json()}catch{j={ok:false,none:true}}return[r,j]}
 const NEXT=(()=>{const n=new URLSearchParams(location.search).get('next');return n&&n.startsWith('/')&&!n.startsWith('//')&&!n.includes('://')?n:'account.html'})();
-fetch('/api/customer/me',{credentials:'same-origin'}).then(r=>{if(r.ok)location.replace(NEXT)}).catch(()=>{});
+fetch('/api/customer/me',{credentials:'same-origin'}).then(async r=>{const j=await r.json().catch(()=>({}));if(j.ok)location.replace(NEXT)}).catch(()=>{});
 $('f1').onsubmit=async e=>{e.preventDefault();email=$('em').value.trim();say('Sending code…');
   try{const[r,j]=await post('/api/customer/request-code',{email});
    if(j.ok){$('f1').style.display='none';$('f2').style.display='block';$('sub').textContent='We sent a 6-digit code to '+email+'. It is valid for 10 minutes.';say(j.devCode?'Test mode – your code is '+j.devCode:'Check your inbox (and spam folder).','ok');$('cd').focus()}

@@ -1,5 +1,5 @@
 :root{
-  --primary:#000f22; --navy:#0a2540; --navy-2:#314865; --orange:#fd6c1a; --orange-d:#a33e00;
+  --primary:#000f22; --navy:#0a2540; --navy-2:#314865; --orange:#fd6c1a; --orange-d:#a33e00; --orange-btn:#c24e0a;
   --orange-l:#ffdbcd; --surface:#f8f9ff; --s-low:#eff4ff; --s-mid:#e6eeff; --s-high:#dce9ff;
   --white:#fff; --text:#0d1c2e; --muted:#43474d; --line:#c4c6ce; --blue-l:#b0c8eb; --green:#047857;
 }
@@ -13,7 +13,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange-d)}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:8px;font-size:14px;font-weight:500;transition:.15s;white-space:nowrap}
 .btn:active{transform:scale(.98)}
-.btn-or{background:var(--orange);color:#fff}.btn-or:hover{background:var(--orange-d)}
+.btn-or{background:var(--orange-btn);color:#fff}.btn-or:hover{background:var(--orange-d)}
 .btn-ol{background:#fff;border:1px solid var(--line);color:var(--primary)}.btn-ol:hover{background:var(--s-low)}
 .btn-nv{background:var(--navy);color:#fff}.btn-nv:hover{background:var(--primary)}
 svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
