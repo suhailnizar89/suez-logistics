@@ -84,7 +84,17 @@
     <form id="qForm">
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label for="svc">Service</label>
-      <input id="svc" class="ro" readonly>
+      <select id="svc" required>
+        <option value="" disabled selected>Select a service</option>
+        <option>Ocean Freight (FCL &amp; LCL)</option>
+        <option>Air Freight (Express &amp; Standard)</option>
+        <option>Customs Clearance &amp; Documentation</option>
+        <option>Land &amp; Multimodal Transport</option>
+        <option>Warehousing &amp; Distribution</option>
+        <option>Project &amp; Heavy-Lift Cargo</option>
+        <option>Ship Chandling Services</option>
+        <option>Other / General Enquiry</option>
+      </select>
       <div class="g2">
         <div>
           <label for="nm">Your name</label>
@@ -135,10 +145,16 @@ const bg=document.getElementById('burger');if(bg){bg.onclick=()=>{const o=docume
 const $=id=>document.getElementById(id);
 const say=(t,c)=>{$('msg').textContent=t;$('msg').className='msg '+(c||'')};
 const params=new URLSearchParams(location.search);
-const service=(params.get('service')||'our services').slice(0,80);
-document.title='Query: '+service+' | Suez Logistics';
-$('h1').textContent='Enquire about '+service;
-$('svc').value=service;
+const svcParam=(params.get('service')||'').slice(0,80);
+const svcSel=$('svc');
+if(svcParam && [...svcSel.options].some(o=>o.value===svcParam)) svcSel.value=svcParam;
+function updateServiceHeading(){
+  const s=svcSel.value||'our services';
+  document.title='Query: '+s+' | Suez Logistics';
+  $('h1').textContent='Enquire about '+s;
+}
+svcSel.onchange=updateServiceHeading;
+updateServiceHeading();
 
 const here=location.pathname+location.search;
 $('loginGo').href='login.html?next='+encodeURIComponent(here);
@@ -155,6 +171,7 @@ fetch('/api/customer/me',{credentials:'same-origin'}).then(async r=>{
 
 $('qForm').onsubmit=async e=>{
   e.preventDefault();
+  const service=svcSel.value;
   const name=$('nm').value.trim(),email=$('em').value.trim(),mobile=$('mb').value.trim(),company=$('co').value.trim(),message=$('ms').value.trim();
   const btn=e.target.querySelector('button[type=submit]');const label=btn.textContent;btn.disabled=true;btn.textContent='Sending…';
   const mail=`mailto:info@suezlogistics.in?subject=${encodeURIComponent('Query: '+service)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\nMobile: ${mobile}\nCompany: ${company}\nService: ${service}\n\n${message}`)}`;
