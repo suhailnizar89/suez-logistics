@@ -3,7 +3,9 @@
 'use strict';
 
 var CSS = `
-.lila-btn{position:fixed;right:18px;bottom:86px;z-index:51;background:#0a2540;color:#fff;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;box-shadow:0 6px 20px rgba(10,37,64,.45);border:0;cursor:pointer;font:inherit}
+.lila-wrap{position:fixed;right:18px;bottom:86px;z-index:51;display:flex;align-items:center;gap:10px}
+.lila-tag{background:#fff;color:#0a2540;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(10,37,64,.2);white-space:nowrap;cursor:pointer;border:1px solid #e2e5ea}
+.lila-btn{background:#0a2540;color:#fff;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;box-shadow:0 6px 20px rgba(10,37,64,.45);border:0;cursor:pointer;font:inherit;flex:none}
 .lila-btn:hover{background:#123459}
 .lila-btn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lila-badge{position:absolute;top:-6px;left:-6px;background:#c24e0a;color:#fff;font-size:9px;font-weight:700;letter-spacing:.03em;padding:2px 6px;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
@@ -32,7 +34,7 @@ var CSS = `
 .lila-typing span{width:6px;height:6px;border-radius:50%;background:#9aa3b2;animation:lilaBounce 1.2s infinite}
 .lila-typing span:nth-child(2){animation-delay:.15s}.lila-typing span:nth-child(3){animation-delay:.3s}
 @keyframes lilaBounce{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
-@media(max-width:480px){.lila-win{right:12px;bottom:140px;width:calc(100vw - 24px)}.lila-btn{right:12px;bottom:80px}}
+@media(max-width:480px){.lila-win{right:12px;bottom:140px;width:calc(100vw - 24px)}.lila-wrap{right:12px;bottom:80px}.lila-tag{display:none}}
 `;
 
 var style = document.createElement('style');
@@ -43,12 +45,25 @@ var ICON_CHAT = '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8
 var ICON_SEND = '<svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4z"/></svg>';
 var ICON_CLOSE = '<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>';
 
+var wrap = document.createElement('div');
+wrap.className = 'lila-wrap';
+
+var tag = document.createElement('button');
+tag.type = 'button';
+tag.className = 'lila-tag';
+tag.textContent = 'Talk to Lila';
+tag.setAttribute('aria-hidden', 'true');
+tag.setAttribute('tabindex', '-1');
+
 var btn = document.createElement('button');
 btn.className = 'lila-btn';
 btn.type = 'button';
 btn.setAttribute('aria-label', 'Chat with Lila, Suez Logistics assistant');
 btn.setAttribute('aria-haspopup', 'dialog');
 btn.innerHTML = ICON_CHAT;
+
+wrap.appendChild(tag);
+wrap.appendChild(btn);
 
 var win = document.createElement('div');
 win.className = 'lila-win';
@@ -63,7 +78,7 @@ document.addEventListener('DOMContentLoaded', mount);
 if (document.readyState === 'interactive' || document.readyState === 'complete') mount();
 function mount(){
   if (document.body.contains(btn)) return;
-  document.body.appendChild(btn);
+  document.body.appendChild(wrap);
   document.body.appendChild(win);
   wire();
 }
@@ -75,15 +90,17 @@ function wire(){
   var closeBtn = win.querySelector('.lila-x');
   var opened = false;
 
-  btn.onclick = function(){
+  function openChat(){
     win.classList.add('open');
-    btn.style.display = 'none';
+    wrap.style.display = 'none';
     if (!opened) { opened = true; greet(); }
     setTimeout(function(){ input.focus(); }, 50);
-  };
+  }
+  btn.onclick = openChat;
+  tag.onclick = openChat;
   closeBtn.onclick = function(){
     win.classList.remove('open');
-    btn.style.display = 'grid';
+    wrap.style.display = 'flex';
   };
 
   function scrollDown(){ body.scrollTop = body.scrollHeight; }
