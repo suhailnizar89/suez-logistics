@@ -15,8 +15,10 @@ var CSS = `
 .lila-av{width:34px;height:34px;border-radius:50%;background:#c24e0a;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
 .lila-h b{display:block;font-size:14px}
 .lila-h span{display:block;font-size:11px;color:#b8c4d6}
-.lila-x{margin-left:auto;background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:6px;opacity:.85}
-.lila-x:hover{background:rgba(255,255,255,.12)}
+.lila-hbtns{margin-left:auto;display:flex;gap:2px}
+.lila-min,.lila-x{background:none;border:0;color:#fff;cursor:pointer;padding:6px;border-radius:6px;opacity:.85;display:grid;place-items:center}
+.lila-min svg,.lila-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lila-min:hover,.lila-x:hover{background:rgba(255,255,255,.12)}
 .lila-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f8fafc}
 .lila-msg{max-width:82%;padding:9px 12px;border-radius:12px;font-size:13.5px;line-height:1.45;white-space:pre-wrap}
 .lila-msg.bot{background:#fff;border:1px solid #e2e5ea;color:#0d1c2e;align-self:flex-start;border-bottom-left-radius:4px}
@@ -44,6 +46,7 @@ document.head.appendChild(style);
 var ICON_CHAT = '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6A8.4 8.4 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8z"/></svg>';
 var ICON_SEND = '<svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4z"/></svg>';
 var ICON_CLOSE = '<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+var ICON_MIN = '<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>';
 
 var wrap = document.createElement('div');
 wrap.className = 'lila-wrap';
@@ -70,7 +73,7 @@ win.className = 'lila-win';
 win.setAttribute('role', 'dialog');
 win.setAttribute('aria-label', 'Lila chat assistant');
 win.innerHTML =
-  '<div class="lila-h"><div class="lila-av">L</div><div><b>Lila</b><span>Suez Logistics Assistant</span></div><button type="button" class="lila-x" aria-label="Close chat">'+ICON_CLOSE+'</button></div>'+
+  '<div class="lila-h"><div class="lila-av">L</div><div><b>Lila</b><span>Suez Logistics Assistant</span></div><div class="lila-hbtns"><button type="button" class="lila-min" aria-label="Minimize chat">'+ICON_MIN+'</button><button type="button" class="lila-x" aria-label="Close chat">'+ICON_CLOSE+'</button></div></div>'+
   '<div class="lila-body" id="lilaBody" aria-live="polite"></div>'+
   '<form class="lila-f" id="lilaForm"><input id="lilaInput" type="text" placeholder="Type your question…" autocomplete="off" aria-label="Message"><button type="submit" aria-label="Send">'+ICON_SEND+'</button></form>';
 
@@ -88,6 +91,7 @@ function wire(){
   var form = win.querySelector('#lilaForm');
   var input = win.querySelector('#lilaInput');
   var closeBtn = win.querySelector('.lila-x');
+  var minBtn = win.querySelector('.lila-min');
   var opened = false;
 
   function openChat(){
@@ -96,9 +100,16 @@ function wire(){
     if (!opened) { opened = true; greet(); }
     setTimeout(function(){ input.focus(); }, 50);
   }
+  function minimizeChat(){
+    win.classList.remove('open');
+    wrap.style.display = 'flex';
+  }
   btn.onclick = openChat;
   tag.onclick = openChat;
+  minBtn.onclick = minimizeChat;
   closeBtn.onclick = function(){
+    body.innerHTML = '';
+    opened = false;
     win.classList.remove('open');
     wrap.style.display = 'flex';
   };
