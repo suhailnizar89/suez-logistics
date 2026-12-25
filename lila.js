@@ -197,11 +197,10 @@ function wire(){
     if (key === 'menu') { reply("Sure — here's what I can help with:", MAIN_CHIPS); return; }
     if (key && key.indexOf('link:') === 0) {
       var url = key.slice(5);
-      reply("Opening that for you now…");
-      setTimeout(function(){
-        if (/^https?:|^tel:|^mailto:/.test(url)) window.open(url, '_blank', 'noopener');
-        else window.location.href = url;
-      }, 400);
+      var isExternal = /^https?:|^tel:|^mailto:/.test(url);
+      if (isExternal) window.open(url, '_blank', 'noopener');
+      reply(isExternal ? "Opening that in a new tab…" : "Opening that for you now…");
+      if (!isExternal) setTimeout(function(){ window.location.href = url; }, 500);
       return;
     }
     var intent = null;
