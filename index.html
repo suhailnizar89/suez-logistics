@@ -818,6 +818,7 @@ $$('#mobile a').forEach(a=>a.onclick=()=>$('#mobile').classList.remove('open'));
 function tab(n){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));$('#p-track').classList.toggle('on',n==='track');$('#p-rate').classList.toggle('on',n==='rate')}
 $$('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 $('#heroTrack').onclick=()=>{tab('track');setTimeout(()=>$('#tid').focus({preventScroll:true}),400)};
+if(new URLSearchParams(location.search).get('calc')==='rate'){tab('rate');history.replaceState(null,'',location.pathname+location.hash)}
 
 /* tracking (live, by reference number) */
 const STL={'new':'New','in-progress':'In progress','replied':'Replied','closed':'Closed'};
